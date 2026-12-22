@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>JM산업개발 도와줘!</title>
+<meta name="description" content="도로·시설물이 파손됐거나 건물에 고칠 곳이 생기면 여기로 알려 주세요. JM산업개발 담당자가 확인하고 연락드립니다. (010-5371-6616)" />
+<meta name="theme-color" content="#F6F7F9" />
+<meta property="og:title" content="JM산업개발 도와줘!" />
+<meta property="og:description" content="공사·견적·파손 신고 접수 — 회사·기관 담당자도, 일반 시민도 편하게 요청해 주세요. (010-5371-6616)" />
+<meta property="og:type" content="website" />
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --fill-2: #E7E9ED;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --knob: #FFFFFF;
+    --good: #0B7A3B;
+    --good-bg: #E2F3E8;
+    --warn: #8A5600;
+    --warn-bg: #FBEFD9;
+    --bad: #B3261E;
+    --bad-bg: #FCE7E5;
+    --shadow-sheet: 0 8px 28px rgb(0 0 0 / .18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --fill-2: rgb(255 255 255 / .14);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --knob: #DDE0E6;
+      --good: #6BD68F;
+      --good-bg: rgb(107 214 143 / .14);
+      --warn: #F2B65B;
+      --warn-bg: rgb(242 182 91 / .15);
+      --bad: #FF8A80;
+      --bad-bg: rgb(255 138 128 / .14);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  .glyph { width: 20px; height: 20px; display: inline-block; flex: none; vertical-align: -4px; }
+
+  /* layout */
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 0 10px;
+  }
+  .brand { min-width: 0; }
+  h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .top-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); font-weight: 500; line-height: 1.4; }
+
+  .view { display: flex; flex-direction: column; gap: 12px; }
+
+  /* surfaces */
+  .card { background: var(--card); border-radius: 20px; padding: 16px; }
+  .hint { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .lead { font-size: 17px; line-height: 1.5; font-weight: 600; letter-spacing: -0.01em; margin: 2px 0 0; text-wrap: balance; }
+
+  /* guide tiles */
+  .guide { display: flex; flex-direction: column; gap: 12px; }
+  .guide-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .guide-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+    min-height: 64px; padding: 10px 12px;
+    border: 0; border-radius: 14px; background: var(--fill); color: var(--text); text-align: left;
+    transition: transform .12s ease-out, background .15s ease-out;
+  }
+  .tile:active { transform: scale(.97); }
+  .tile .t { font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .tile .s { font-size: 12px; font-weight: 500; color: var(--quiet); line-height: 1.35; }
+  .tile.on { background: var(--key); color: var(--on-key); }
+  .tile.on .s { color: var(--on-key); opacity: .75; }
+  .tile.wide { grid-column: 1 / -1; }
+
+  /* two-way entry */
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kind {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+    min-height: 64px; padding: 10px 12px;
+    border: 0; border-radius: 16px; background: var(--card); color: var(--text); text-align: left;
+    transition: transform .12s ease-out, background .15s ease-out;
+  }
+  .kind:active { transform: scale(.97); }
+  .kind .t { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+  .kind .s { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .kind.on { background: var(--key); color: var(--on-key); }
+  .kind.on .s { color: var(--on-key); opacity: .75; }
+
+  /* forms */
+  .form-card { display: flex; flex-direction: column; gap: 16px; }
+  .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .step-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+  .step-n { font-size: 12.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .step-sub { margin: -8px 0 0; font-size: 13.5px; color: var(--quiet); line-height: 1.5; }
+
+  .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .label { display: flex; align-items: baseline; gap: 5px; font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .label .req { color: var(--bad); font-weight: 700; }
+  .label .opt { color: var(--quiet); font-weight: 500; font-size: 12.5px; }
+
+  .input, .textarea {
+    width: 100%;
+    background: var(--fill);
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--text);
+    min-height: 48px;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: box-shadow .12s ease-out;
+  }
+  .textarea { min-height: 96px; resize: vertical; }
+  .input::placeholder, .textarea::placeholder { color: var(--faint); }
+  .input:focus, .textarea:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 15px;
+    border: 0; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font-size: 14.5px; font-weight: 600;
+    transition: transform .12s ease-out, background .15s ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.on { background: var(--key); color: var(--on-key); }
+
+  .check { position: relative; display: flex; align-items: flex-start; gap: 11px; min-height: 44px; padding: 4px 0; cursor: pointer; }
+  .check input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; pointer-events: none; }
+  .check .box {
+    width: 24px; height: 24px; flex: none; margin-top: 1px;
+    border-radius: 7px; border: 1.5px solid var(--quiet);
+    display: grid; place-items: center; color: var(--on-key);
+    transition: background .12s ease-out, border-color .12s ease-out;
+  }
+  .check .box .glyph { opacity: 0; }
+  .check input:checked + .box { background: var(--key); border-color: var(--key); }
+  .check input:checked + .box .glyph { opacity: 1; }
+  .check input:focus-visible + .box { box-shadow: 0 0 0 2px var(--key); }
+  .check .ctext { font-size: 14.5px; line-height: 1.45; font-weight: 600; }
+  .check .csub { display: block; font-size: 12.5px; font-weight: 500; color: var(--quiet); line-height: 1.45; margin-top: 2px; }
+
+  .consent { display: flex; flex-direction: column; gap: 2px; }
+  .consent-detail { margin: -2px 0 0 35px; }
+  .consent-detail summary { font-size: 12.5px; color: var(--quiet); font-weight: 600; cursor: pointer; min-height: 34px; display: flex; align-items: center; gap: 3px; list-style: none; }
+  .consent-detail summary::-webkit-details-marker { display: none; }
+  .consent-detail summary .glyph { width: 16px; height: 16px; opacity: .7; transition: transform .15s ease-out; }
+  .consent-detail[open] summary .glyph { transform: rotate(180deg); }
+  .consent-detail p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+
+  .form-error { margin: 0; background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 48px; padding: 0 18px;
+    border: 0; border-radius: 12px;
+    background: var(--fill); color: var(--text);
+    font-size: 15.5px; font-weight: 700;
+    transition: transform .12s ease-out, opacity .15s ease-out;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.primary { background: var(--key); color: var(--on-key); }
+  .btn.big { width: 100%; min-height: 54px; font-size: 16.5px; border-radius: 16px; }
+  .btn.wide { width: 100%; }
+  .btn .glyph { width: 18px; height: 18px; }
+  .call-btn {
+    background: var(--good-bg); color: var(--good);
+    min-height: 54px; font-size: 16px; border-radius: 16px;
+  }
+
+  .wiz-nav { display: flex; gap: 8px; }
+  .wiz-nav .btn { flex: 1; }
+  .wiz-nav .btn.primary { flex: 2; }
+
+  /* receipt */
+  .receipt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 22px 18px 18px; margin-top: 4px; }
+  .rc-icon { color: var(--good); display: flex; }
+  .rc-icon .glyph { width: 32px; height: 32px; }
+  .rc-eyebrow { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: var(--good); }
+  .rc-msg { margin: 2px 0 6px; font-size: 19px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; text-wrap: balance; }
+  .rc-info { width: 100%; background: var(--fill); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+  .rc-line { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .rc-line span { color: var(--quiet); flex: none; }
+  .rc-line strong { font-weight: 700; text-align: right; }
+  .rc-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 8px);
+    max-width: calc(100vw - 40px);
+    background: var(--text); color: var(--ground);
+    padding: 11px 16px; border-radius: 16px;
+    font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center;
+    opacity: 0; pointer-events: none; z-index: 60;
+    box-shadow: var(--shadow-sheet);
+    transition: opacity .18s ease-out, transform .18s ease-out;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .foot-note { margin: 6px 4px 0; text-align: center; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.2 4.2L19 7"/></symbol>
+  <symbol id="glyph-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M8 12.4l2.8 2.8L16.2 9.6"/></symbol>
+  <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="glyph-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6.6 3.8h3l1.5 3.8-2 1.4a12.6 12.6 0 0 0 5.9 5.9l1.4-2 3.8 1.5v3a1.8 1.8 0 0 1-2 1.8C10.8 18.7 5.3 13.2 4.8 5.8a1.8 1.8 0 0 1 1.8-2z"/></symbol>
+</svg>
+
+<div class="app public" id="app">
+  <header class="top">
+    <div class="brand">
+      <h1>JM산업개발 도와줘!</h1>
+      <p class="top-sub">JM산업개발 · 공사 요청 접수</p>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-intake" class="view"></section>
+  </main>
+
+  <p class="hint foot-note">JM산업개발 · 도로·교통안전시설물 시공 | 물류·공장·상가 종합유지보수<br>경남 창원시 진해구 · 010-5371-6616</p>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Google Form (공개 접수 창구) ---------- */
+  var FORM_URL = 'https://docs.google.com/forms/d/1Xr5uV0DUDYnDcn-3WOGlHzp7gt3vMC36oXEejqZn6o8/formResponse';
+  var E = {
+    kind: 'entry.1837988878',      /* 요청자 구분 (객관식) */
+    name: 'entry.1360867836',      /* 회사명 또는 성함 (단답형, 필수) */
+    contact: 'entry.2132214890',   /* 연락처 (휴대폰 번호) (단답형, 필수) */
+    region: 'entry.838587615',     /* 현장 지역 (객관식) */
+    address: 'entry.1245913775',   /* 현장 위치 또는 주소 (단답형) */
+    work: 'entry.2065213408',      /* 어떤 작업·고장인가요? (체크박스, 필수) */
+    detail: 'entry.993229705',     /* 요청 내용 / 증상 / 희망 일정 (장문형) */
+    consent: 'entry.185491185'     /* 개인정보 수집·이용 동의 (체크박스, 필수) */
+  };
+  var KIND_ORG = '회사·기관 담당자(발주처)';
+  var KIND_CIT = '일반 시민(개인)';
+  var CONSENT_VALUE = '[필수] 견적·상담 연락을 위한 성명, 연락처, 현장 위치 수집·이용에 동의합니다.';
+  var W = {
+    road: '도로·교통안전시설물 파손/시공 (볼라드·가드레일·표지병·차선분리대)',
+    accident: '교통사고 시설물 원상복구 (문주·행거도어·담벼락·대물보험)',
+    leak: '공장·창고·상가 옥상/천장/판넬지붕 누수·방수',
+    general: '상가·공장 일반 유지보수 (타일·도장·계단·기타)',
+    unsure: '잘 모르겠어요 (상담 후 결정)'
+  };
+  var TRADES = [
+    { label: '도로시설물', work: 'road' },
+    { label: '교통안전시설물', work: 'road' },
+    { label: '방수', work: 'leak' },
+    { label: '판넬지봉', work: 'leak' },
+    { label: '행거도어', work: 'accident' },
+    { label: '문주', work: 'accident' },
+    { label: '기타', work: 'general' }
+  ];
+  var TRADE_LABELS = TRADES.map(function (t) { return t.label; });
+  var REGIONS = ['창원', '진해', '마산', '김해', '부산', '양산', '기타 지역'];
+  var CITIZEN_TILES = [
+    { label: '도로 파손', sub: '포트홀·맨홀·균열', trade: '도로시설물', work: 'road' },
+    { label: '교통시설물 파손', sub: '가드레일·볼라드·표지판·가로등', trade: '교통안전시설물', work: 'road' },
+    { label: '건물 누수', sub: '천장·벽·옥상 방수', trade: '방수', work: 'leak' },
+    { label: '판넬지붕', sub: '지붕 뜯김·누수 수리', trade: '판넬지봉', work: 'leak' },
+    { label: '행거도어', sub: '문짝 휨·고장', trade: '행거도어', work: 'accident' },
+    { label: '문주·담장 파손', sub: '차량 충돌 복구', trade: '문주', work: 'accident' },
+    { label: '상가·건물 유지보수', sub: '그 밖의 고칠 곳', trade: '기타', work: 'general' },
+    { label: '교통사고 시설물 복구', sub: '보험 처리 상담', trade: '교통안전시설물', work: 'accident' },
+    { label: '잘 모르겠어요', sub: '담당자가 확인하고 안내할게요', trade: '잘 모르겠어요', work: 'unsure', wide: true }
+  ];
+  var GUIDE_TILES = CITIZEN_TILES.slice(0, 8);
+
+  /* ---------- format ---------- */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function fmtTime(ts) { var d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function fmtDate(ts) {
+    var d = new Date(ts), now = new Date();
+    var base = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    return d.getFullYear() === now.getFullYear() ? base : d.getFullYear() + '년 ' + base;
+  }
+  function fmtDateTime(ts) { return fmtDate(ts) + ' ' + fmtTime(ts); }
+  function digitsOnly(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+  function validPhone(s) { var n = digitsOnly(s).length; return n >= 9 && n <= 12; }
+
+  /* ---------- dom helpers ---------- */
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (v == null || v === false) return;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'dataset') Object.assign(el.dataset, v);
+        else if (k.indexOf('on') === 0 && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (k in el) {
+          try { el[k] = v; } catch (e) { el.setAttribute(k, v); }
+        } else el.setAttribute(k, v);
+      });
+    }
+    var kids = [];
+    for (var i = 2; i < arguments.length; i++) kids.push(arguments[i]);
+    (function add(list) {
+      list.forEach(function (kid) {
+        if (kid == null || kid === false) return;
+        if (Array.isArray(kid)) { add(kid); return; }
+        el.appendChild(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+      });
+    })(kids);
+    return el;
+  }
+  function glyph(name, size) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'glyph');
+    svg.setAttribute('aria-hidden', 'true');
+    if (size) { svg.style.width = size + 'px'; svg.style.height = size + 'px'; }
+    var use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#glyph-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+  function lbl(text, required, optional) {
+    return h('span', { class: 'label' }, text,
+      required ? h('span', { class: 'req' }, '*') : null,
+      optional ? h('span', { class: 'opt' }, '선택') : null);
+  }
+  function chipGroup(options, selected, onPick) {
+    var wrap = h('div', { class: 'chips' });
+    options.forEach(function (opt) {
+      var val = typeof opt === 'string' ? opt : opt.value;
+      var label = typeof opt === 'string' ? opt : opt.label;
+      var b = h('button', { type: 'button', class: 'chip' + (val === selected ? ' on' : ''), 'aria-pressed': val === selected ? 'true' : 'false' }, label);
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(wrap.children, function (c) {
+          c.classList.remove('on');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        b.classList.add('on');
+        b.setAttribute('aria-pressed', 'true');
+        onPick(val);
+      });
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- drafts ---------- */
+  function emptyOrg() {
+    return { company: '', staff: '', contact: '', trade: '', region: '', address: '', detail: '', schedule: '', urgent: false, consent: false };
+  }
+  function emptyCit() {
+    return { step: 1, trade: '', citizenType: '', work: '', region: '', address: '', detail: '', urgent: false, name: '', contact: '', consent: false };
+  }
+  function loadDraft(name, fallback) {
+    try {
+      var s = sessionStorage.getItem(name);
+      if (!s) return fallback;
+      var o = JSON.parse(s);
+      var out = Object.assign({}, fallback);
+      Object.keys(fallback).forEach(function (k) { if (k in o) out[k] = o[k]; });
+      out.consent = false;
+      return out;
+    } catch (e) { return fallback; }
+  }
+  function saveDraft(name, d) {
+    try {
+      var copy = {};
+      for (var k in d) { if (k !== 'consent') copy[k] = d[k]; }
+      sessionStorage.setItem(name, JSON.stringify(copy));
+    } catch (e) {}
+  }
+  var orgDraft = loadDraft('jm_pub_org', emptyOrg());
+  var citDraft = loadDraft('jm_pub_cit', emptyCit());
+
+  var ui = {
+    kind: 'org',
+    citizenStep: 1,
+    receipt: null,
+    sending: false
+  };
+  try {
+    var savedKind = sessionStorage.getItem('jm_pub_kind');
+    if (savedKind === 'org' || savedKind === 'citizen') ui.kind = savedKind;
+  } catch (e) {}
+  ui.citizenStep = citDraft.step || 1;
+  if (ui.citizenStep < 1) ui.citizenStep = 1;
+  if (ui.citizenStep > 3) ui.citizenStep = 3;
+
+  /* ---------- consent ---------- */
+  function consentBlock(checked, onChange) {
+    var box = h('div', { class: 'consent' });
+    var lab = h('label', { class: 'check' },
+      h('input', { type: 'checkbox', checked: !!checked, onChange: function (e) { onChange(e.target.checked); } }),
+      h('span', { class: 'box' }, glyph('check', 16)),
+      h('span', { class: 'ctext' }, '[필수] 개인정보 수집·이용에 동의합니다',
+        h('span', { class: 'csub' }, '수집: 성함·연락처·주소 / 목적: 공사 요청 확인·연락 / 보유: 처리 완료 후 6개월')));
+    var det = h('details', { class: 'consent-detail' },
+      h('summary', null, '자세한 내용', glyph('chevron-down', 16)),
+      h('p', null, '· 목적: 공사 요청 접수, 견적·일정 안내, 담당 기사·업체 배정'),
+      h('p', null, '· 항목: 성명(회사·담당자명), 연락처, 현장 위치·주소, 요청 내용'),
+      h('p', null, '· 보유 기간: 요청 처리 완료 후 6개월 뒤 파기'),
+      h('p', null, '· 동의를 거부할 수 있으며, 거부하면 접수가 되지 않습니다.'));
+    box.appendChild(lab);
+    box.appendChild(det);
+    return box;
+  }
+
+  /* ---------- phone button ---------- */
+  function phoneBtn(primary) {
+    return h('a', { class: 'btn wide call-btn', href: 'tel:01053716616' },
+      '📞 전화 바로 걸기 (010-5371-6616)');
+  }
+
+  /* ---------- submit to Google Form ---------- */
+  function sendToForm(fields) {
+    var params = new URLSearchParams();
+    Object.keys(fields).forEach(function (k) {
+      var v = fields[k];
+      if (v == null || v === '') return;
+      if (Array.isArray(v)) v.forEach(function (x) { params.append(k, x); });
+      else params.append(k, v);
+    });
+    return fetch(FORM_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: params.toString()
+    });
+  }
+
+  /* ---------- intake view ---------- */
+  function scrollToForm() {
+    var c = document.querySelector('#view-intake .form-card');
+    if (c) c.scrollIntoView({ block: 'start' });
+  }
+  function rerenderIntakeKeepScroll() {
+    var y = window.scrollY;
+    renderIntake();
+    window.scrollTo(0, y);
+  }
+
+  function guideCard() {
+    var tiles = h('div', { class: 'tiles' });
+    GUIDE_TILES.forEach(function (t) {
+      var b = h('button', { type: 'button', class: 'tile' },
+        h('span', { class: 't' }, t.label),
+        h('span', { class: 's' }, t.sub));
+      b.addEventListener('click', function () {
+        citDraft.trade = t.trade;
+        citDraft.citizenType = t.label;
+        citDraft.work = t.work;
+        citDraft.step = 2;
+        saveDraft('jm_pub_cit', citDraft);
+        ui.kind = 'citizen';
+        try { sessionStorage.setItem('jm_pub_kind', 'citizen'); } catch (e) {}
+        ui.citizenStep = 2;
+        renderIntake();
+        scrollToForm();
+      });
+      tiles.appendChild(b);
+    });
+    return h('div', { class: 'card guide' },
+      h('div', { class: 'guide-head' }, h('h2', null, '이런 것도 됩니다'), h('span', { class: 'hint' }, '눌러서 바로 신고')),
+      tiles);
+  }
+
+  function kindToggle() {
+    var wrap = h('div', { class: 'kinds' });
+    [
+      { k: 'org', t: '회사·기관 담당자', s: '견적·일정 요청서' },
+      { k: 'citizen', t: '일반 시민', s: '파손·고장 신고' }
+    ].forEach(function (o) {
+      var b = h('button', { type: 'button', class: 'kind' + (ui.kind === o.k ? ' on' : '') },
+        h('span', { class: 't' }, o.t),
+        h('span', { class: 's' }, o.s));
+      b.addEventListener('click', function () {
+        if (ui.kind === o.k) return;
+        ui.kind = o.k;
+        try { sessionStorage.setItem('jm_pub_kind', o.k); } catch (e) {}
+        if (o.k === 'citizen') {
+          var st = ui.citizenStep || 1;
+          if (st < 1) st = 1; if (st > 3) st = 3;
+          ui.citizenStep = st;
+        }
+        renderIntake();
+      });
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
+
+  function validateOrg(d) {
+    if (!d.company.trim()) return '회사·기관명을 입력해 주세요.';
+    if (!d.staff.trim()) return '담당자명을 입력해 주세요.';
+    if (!validPhone(d.contact)) return '연락처를 정확히 입력해 주세요. (예: 010-1234-5678)';
+    if (!d.region) return '지역을 선택해 주세요.';
+    if (!d.address.trim()) return '현장 주소를 입력해 주세요.';
+    if (!d.trade) return '공종을 선택해 주세요.';
+    if (d.detail.trim().length < 5) return '요청 내용·증상을 5자 이상 적어 주세요.';
+    if (!d.consent) return '개인정보 수집·이용에 동의해 주셔야 접수할 수 있어요.';
+    return '';
+  }
+
+  function orgForm() {
+    var d = orgDraft;
+    var persist = function () { saveDraft('jm_pub_org', d); };
+    var set = function (k, v) { d[k] = v; persist(); };
+    var form = h('form', { class: 'card form-card', novalidate: true });
+
+    form.appendChild(h('div', { class: 'step-head' }, h('h2', null, '공사 요청서'), h('span', { class: 'step-n' }, '회사·기관 담당자')));
+    form.appendChild(h('p', { class: 'step-sub' }, '요청 내용을 남겨 주시면 담당자가 확인하고 연락드립니다.'));
+
+    form.appendChild(h('label', { class: 'field' }, lbl('회사·기관명', true),
+      h('input', { class: 'input', type: 'text', value: d.company, placeholder: '예: ○○물류(주)', autocomplete: 'organization', onInput: function (e) { set('company', e.target.value); } })));
+    form.appendChild(h('label', { class: 'field' }, lbl('담당자명', true),
+      h('input', { class: 'input', type: 'text', value: d.staff, placeholder: '예: 김현수 과장', autocomplete: 'name', onInput: function (e) { set('staff', e.target.value); } })));
+    form.appendChild(h('label', { class: 'field' }, lbl('연락처', true),
+      h('input', { class: 'input', type: 'tel', inputmode: 'tel', value: d.contact, placeholder: '010-0000-0000', autocomplete: 'tel', onInput: function (e) { set('contact', e.target.value); } })));
+
+    form.appendChild(h('div', { class: 'field' }, lbl('지역', true),
+      chipGroup(REGIONS, d.region, function (v) { set('region', v); })));
+
+    form.appendChild(h('label', { class: 'field' }, lbl('현장 주소', true),
+      h('input', { class: 'input', type: 'text', value: d.address, placeholder: '예: 창원시 성산구 ○○로 12, ○○물류 3동 앞', onInput: function (e) { set('address', e.target.value); } })));
+
+    form.appendChild(h('div', { class: 'field' }, lbl('공종', true),
+      chipGroup(TRADE_LABELS, d.trade, function (v) { set('trade', v); })));
+
+    form.appendChild(h('label', { class: 'field' }, lbl('요청 내용·증상', true),
+      h('textarea', { class: 'textarea', value: d.detail, placeholder: '예: 진입로 포트홀 3곳 보수 요청. 차량 통행이 많아 급합니다.', onInput: function (e) { set('detail', e.target.value); } })));
+    form.appendChild(h('p', { class: 'hint' }, '현장 사진이 있으면 010-5371-6616 문자·카카오톡으로 보내 주세요.'));
+
+    form.appendChild(h('label', { class: 'field' }, lbl('희망 일정', false, true),
+      h('input', { class: 'input', type: 'text', value: d.schedule, placeholder: '예: 12월 26일 오전 / 이번 주 안 / 협의', onInput: function (e) { set('schedule', e.target.value); } })));
+
+    form.appendChild(h('div', { class: 'field' }, lbl('긴급 여부', false),
+      chipGroup([{ value: 'normal', label: '일반' }, { value: 'urgent', label: '긴급' }], d.urgent ? 'urgent' : 'normal', function (v) { set('urgent', v === 'urgent'); })));
+
+    form.appendChild(consentBlock(!!d.consent, function (ck) { d.consent = ck; }));
+
+    var err = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    form.appendChild(err);
+    var submitBtn = h('button', { class: 'btn primary big', type: 'submit' }, '요청 보내기');
+    form.appendChild(submitBtn);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (ui.sending) return;
+      err.hidden = true;
+      var problem = validateOrg(d);
+      if (problem) {
+        err.textContent = problem;
+        err.hidden = false;
+        err.scrollIntoView({ block: 'center' });
+        return;
+      }
+      var trade = TRADES.filter(function (t) { return t.label === d.trade; })[0];
+      var workKey = trade ? trade.work : 'general';
+      var detailLines = [d.detail.trim()];
+      detailLines.push('[담당자] ' + d.staff.trim());
+      if (d.schedule.trim()) detailLines.push('[희망 일정] ' + d.schedule.trim());
+      if (d.urgent) detailLines.push('[긴급] 긴급 요청');
+      var fields = {};
+      fields[E.kind] = KIND_ORG;
+      fields[E.name] = d.company.trim();
+      fields[E.contact] = d.contact.trim();
+      fields[E.region] = d.region;
+      fields[E.address] = d.address.trim();
+      fields[E.work] = W[workKey];
+      fields[E.detail] = detailLines.join('\n');
+      fields[E.consent] = CONSENT_VALUE;
+
+      ui.sending = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '보내는 중…';
+      sendToForm(fields).then(function () {
+        ui.sending = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = '요청 보내기';
+        ui.receipt = {
+          kind: 'org',
+          company: d.company.trim(),
+          staff: d.staff.trim(),
+          trade: d.trade,
+          region: d.region,
+          contact: d.contact.trim(),
+          createdAt: Date.now()
+        };
+        orgDraft = emptyOrg();
+        try { sessionStorage.removeItem('jm_pub_org'); } catch (e2) {}
+        window.scrollTo(0, 0);
+        renderIntake();
+      }).catch(function () {
+        ui.sending = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = '요청 보내기';
+        err.textContent = '전송에 실패했어요. 잠시 후 다시 시도하시거나 010-5371-6616으로 전화해 주세요.';
+        err.hidden = false;
+        err.scrollIntoView({ block: 'center' });
+      });
+    });
+    return form;
+  }
+
+  function citizenWizard() {
+    var d = citDraft;
+    var step = ui.citizenStep;
+    if (step < 1) step = 1;
+    if (step > 3) step = 3;
+    var card = h('div', { class: 'card form-card' });
+    var addHead = function (title, sub) {
+      card.appendChild(h('div', { class: 'step-head' }, h('h2', null, title), h('span', { class: 'step-n' }, step + ' / 3 단계')));
+      if (sub) card.appendChild(h('p', { class: 'step-sub' }, sub));
+    };
+    var goStep = function (n) {
+      ui.citizenStep = n;
+      d.step = n;
+      saveDraft('jm_pub_cit', d);
+      renderIntake();
+      scrollToForm();
+    };
+
+    if (step === 1) {
+      addHead('무엇이 고장 났나요?', "해당하는 것을 고르세요. 잘 모르면 '잘 모르겠어요'를 눌러도 됩니다.");
+      var tiles = h('div', { class: 'tiles' });
+      var nextBtn = h('button', { type: 'button', class: 'btn primary big', disabled: !d.trade }, '다음');
+      CITIZEN_TILES.forEach(function (t) {
+        var on = d.citizenType === t.label || (!d.citizenType && d.trade === t.trade);
+        var b = h('button', { type: 'button', class: 'tile' + (on ? ' on' : '') + (t.wide ? ' wide' : '') },
+          h('span', { class: 't' }, t.label),
+          h('span', { class: 's' }, t.sub));
+        b.addEventListener('click', function () {
+          d.trade = t.trade;
+          d.citizenType = t.label;
+          d.work = t.work;
+          saveDraft('jm_pub_cit', d);
+          Array.prototype.forEach.call(tiles.querySelectorAll('.tile'), function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          nextBtn.disabled = false;
+        });
+        tiles.appendChild(b);
+      });
+      card.appendChild(tiles);
+      nextBtn.addEventListener('click', function () { if (!d.trade) return; goStep(2); });
+      card.appendChild(nextBtn);
+      return card;
+    }
+
+    if (step === 2) {
+      addHead('어디가 고장 났나요?', '위치를 알려 주시면 담당자가 확인할 수 있습니다.');
+      var err2 = h('p', { class: 'form-error', role: 'alert', hidden: true });
+      card.appendChild(h('div', { class: 'field' }, lbl('지역', true),
+        chipGroup(REGIONS, d.region, function (v) { d.region = v; saveDraft('jm_pub_cit', d); err2.hidden = true; })));
+      card.appendChild(h('label', { class: 'field' }, lbl('위치·주소', false, true),
+        h('input', { class: 'input', type: 'text', value: d.address, placeholder: '예: ○○초등학교 앞 / ○○아파트 정문', onInput: function (e) { d.address = e.target.value; saveDraft('jm_pub_cit', d); } })));
+      card.appendChild(h('label', { class: 'field' }, lbl('상황 설명', false, true),
+        h('textarea', { class: 'textarea', value: d.detail, placeholder: '예: 가드레일이 차에 받혀 휘어 있어요. / 천장에서 물이 떨어져요.', onInput: function (e) { d.detail = e.target.value; saveDraft('jm_pub_cit', d); } })));
+      card.appendChild(h('p', { class: 'hint' }, '사진이 있으면 010-5371-6616 문자·카카오톡으로 보내 주세요.'));
+      card.appendChild(h('label', { class: 'check' },
+        h('input', { type: 'checkbox', checked: !!d.urgent, onChange: function (e) { d.urgent = e.target.checked; saveDraft('jm_pub_cit', d); } }),
+        h('span', { class: 'box' }, glyph('check', 16)),
+        h('span', { class: 'ctext' }, '긴급 — 사람이 다치거나 차가 위험해요',
+          h('span', { class: 'csub' }, '해당하지 않으면 그냥 두셔도 됩니다.'))));
+      card.appendChild(err2);
+      card.appendChild(h('div', { class: 'wiz-nav' },
+        h('button', { type: 'button', class: 'btn', onClick: function () { goStep(1); } }, '이전'),
+        h('button', { type: 'button', class: 'btn primary', onClick: function () {
+          if (!d.region) { err2.textContent = '지역을 골라 주세요.'; err2.hidden = false; err2.scrollIntoView({ block: 'center' }); return; }
+          goStep(3);
+        } }, '다음')));
+      return card;
+    }
+
+    addHead('연락처를 알려 주세요', '접수 확인과 일정 안내를 위해 담당자가 연락드립니다.');
+    card.appendChild(h('label', { class: 'field' }, lbl('성함', false, true),
+      h('input', { class: 'input', type: 'text', value: d.name, placeholder: '예: 김○○ (비워 두셔도 됩니다)', autocomplete: 'name', onInput: function (e) { d.name = e.target.value; saveDraft('jm_pub_cit', d); } })));
+    card.appendChild(h('label', { class: 'field' }, lbl('연락처', true),
+      h('input', { class: 'input', type: 'tel', inputmode: 'tel', value: d.contact, placeholder: '010-0000-0000', autocomplete: 'tel', onInput: function (e) { d.contact = e.target.value; saveDraft('jm_pub_cit', d); } })));
+    card.appendChild(consentBlock(!!d.consent, function (ck) { d.consent = ck; }));
+    var err3 = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    card.appendChild(err3);
+    var nextBtn3 = h('button', { type: 'button', class: 'btn primary', onClick: function () {
+      if (ui.sending) return;
+      err3.hidden = true;
+      if (!validPhone(d.contact)) { err3.textContent = '연락처를 정확히 입력해 주세요. (예: 010-1234-5678)'; err3.hidden = false; err3.scrollIntoView({ block: 'center' }); return; }
+      if (!d.consent) { err3.textContent = '개인정보 수집·이용에 동의해 주셔야 접수할 수 있어요.'; err3.hidden = false; err3.scrollIntoView({ block: 'center' }); return; }
+      var detailLines = [];
+      if (d.citizenType) detailLines.push('[신고 유형] ' + d.citizenType);
+      if (d.detail.trim()) detailLines.push(d.detail.trim());
+      if (d.urgent) detailLines.push('[긴급] 사람이 다치거나 차가 위험해요');
+      var fields = {};
+      fields[E.kind] = KIND_CIT;
+      fields[E.name] = d.name.trim() || '일반 시민';
+      fields[E.contact] = d.contact.trim();
+      fields[E.region] = d.region;
+      fields[E.address] = d.address.trim();
+      fields[E.work] = W[d.work || 'unsure'];
+      fields[E.detail] = detailLines.join('\n');
+      fields[E.consent] = CONSENT_VALUE;
+
+      ui.sending = true;
+      nextBtn3.disabled = true;
+      nextBtn3.textContent = '보내는 중…';
+      sendToForm(fields).then(function () {
+        ui.sending = false;
+        nextBtn3.disabled = false;
+        nextBtn3.textContent = '요청 보내기';
+        ui.receipt = {
+          kind: 'citizen',
+          trade: d.trade || '잘 모르겠어요',
+          citizenType: d.citizenType || '',
+          region: d.region,
+          contact: d.contact.trim(),
+          createdAt: Date.now()
+        };
+        citDraft = emptyCit();
+        try { sessionStorage.removeItem('jm_pub_cit'); } catch (e2) {}
+        ui.citizenStep = 1;
+        window.scrollTo(0, 0);
+        renderIntake();
+      }).catch(function () {
+        ui.sending = false;
+        nextBtn3.disabled = false;
+        nextBtn3.textContent = '요청 보내기';
+        err3.textContent = '전송에 실패했어요. 잠시 후 다시 시도하시거나 010-5371-6616으로 전화해 주세요.';
+        err3.hidden = false;
+        err3.scrollIntoView({ block: 'center' });
+      });
+    } }, '요청 보내기');
+    card.appendChild(h('div', { class: 'wiz-nav' },
+      h('button', { type: 'button', class: 'btn', onClick: function () { goStep(2); } }, '이전'),
+      nextBtn3));
+    return card;
+  }
+
+  function receiptCard(rec) {
+    var card = h('div', { class: 'card receipt' });
+    card.appendChild(h('div', { class: 'rc-icon' }, glyph('check-circle', 32)));
+    card.appendChild(h('p', { class: 'rc-eyebrow' }, '접수 완료'));
+    card.appendChild(h('p', { class: 'rc-msg' }, '접수가 완료되었습니다! 담당자(010-5371-6616)가 확인 후 연락드리겠습니다.'));
+    var info = h('div', { class: 'rc-info' });
+    var line = function (k, v) { info.appendChild(h('div', { class: 'rc-line' }, h('span', null, k), h('strong', null, v))); };
+    line('접수 종류', rec.kind === 'org' ? ('회사·기관' + (rec.company ? ' · ' + rec.company : '')) : '일반 시민');
+    line('공종', rec.trade + (rec.kind === 'citizen' && rec.citizenType ? ' (' + rec.citizenType + ')' : ''));
+    line('지역', rec.region);
+    line('연락처', rec.contact);
+    line('접수 일시', fmtDateTime(rec.createdAt));
+    card.appendChild(info);
+    card.appendChild(h('p', { class: 'hint' }, '접수 내용은 담당자에게 바로 전달됩니다. 급하시면 아래 번호로 전화해 주세요.'));
+    var actions = h('div', { class: 'rc-actions' },
+      phoneBtn(true),
+      h('button', { type: 'button', class: 'btn wide', onClick: function () {
+        ui.receipt = null;
+        ui.citizenStep = 1;
+        citDraft.step = 1;
+        ui.kind = rec.kind === 'citizen' ? 'citizen' : 'org';
+        try { sessionStorage.setItem('jm_pub_kind', ui.kind); } catch (e) {}
+        renderIntake();
+        window.scrollTo(0, 0);
+      } }, '다른 요청 접수하기'));
+    card.appendChild(actions);
+    return card;
+  }
+
+  function renderIntake() {
+    var root = document.getElementById('view-intake');
+    root.innerHTML = '';
+    if (ui.receipt) {
+      root.appendChild(receiptCard(ui.receipt));
+      return;
+    }
+    root.appendChild(h('p', { class: 'lead' }, '도로·시설물이 파손됐거나 건물에 고칠 곳이 생기면 여기로 알려 주세요. 담당자가 확인하고 연락드립니다.'));
+    var showGuide = !(ui.kind === 'citizen' && ui.citizenStep === 1);
+    if (showGuide) root.appendChild(guideCard());
+    root.appendChild(kindToggle());
+    root.appendChild(ui.kind === 'org' ? orgForm() : citizenWizard());
+    root.appendChild(phoneBtn(false));
+    root.appendChild(h('p', { class: 'hint foot-note' }, '접수하신 내용은 JM산업개발 담당자에게만 전달되며, 공사 요청 확인·연락 목적으로만 사용합니다.'));
+  }
+
+  /* ---------- boot ---------- */
+  renderIntake();
+})();
+</script>
+</body>
+</html>
