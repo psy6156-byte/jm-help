@@ -100,17 +100,44 @@
   .guide-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .tile {
+    position: relative;
     display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
     min-height: 64px; padding: 10px 12px;
     border: 0; border-radius: 14px; background: var(--fill); color: var(--text); text-align: left;
-    transition: transform .12s ease-out, background .15s ease-out;
+    transition: transform .12s ease-out, background .15s ease-out, color .15s ease-out;
   }
   .tile:active { transform: scale(.97); }
   .tile .t { font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
   .tile .s { font-size: 12px; font-weight: 500; color: var(--quiet); line-height: 1.35; }
-  .tile.on { background: var(--key); color: var(--on-key); }
-  .tile.on .s { color: var(--on-key); opacity: .75; }
+  .tile.on { background: var(--key); color: var(--on-key); box-shadow: 0 0 0 2px var(--key), 0 0 0 4px var(--card); }
+  .tile.on .s { color: var(--on-key); opacity: .8; }
+  .tile.on .tick {
+    position: absolute; top: 8px; right: 8px;
+    width: 22px; height: 22px; border-radius: 999px;
+    background: rgb(255 255 255 / .22); color: var(--on-key);
+    display: grid; place-items: center;
+  }
+  .tile.on .tick .glyph { width: 14px; height: 14px; }
   .tile.wide { grid-column: 1 / -1; }
+
+  /* selected-item badge at top of the form */
+  .picked {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--key); color: var(--on-key);
+    border-radius: 14px; padding: 11px 12px 11px 14px;
+    font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.35;
+  }
+  .picked > .glyph { width: 20px; height: 20px; flex: none; }
+  .picked-text { flex: 1; min-width: 0; }
+  .picked-text strong { font-weight: 800; }
+  .picked-change {
+    flex: none; min-height: 34px; padding: 0 12px;
+    border: 1.5px solid currentColor; border-radius: 999px;
+    background: transparent; color: inherit;
+    font-size: 13px; font-weight: 700; opacity: .9;
+    transition: transform .12s ease-out;
+  }
+  .picked-change:active { transform: scale(.97); }
 
   /* two-way entry */
   .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -127,7 +154,7 @@
   .kind.on .s { color: var(--on-key); opacity: .75; }
 
   /* forms */
-  .form-card { display: flex; flex-direction: column; gap: 16px; }
+  .form-card { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 12px; }
   .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .step-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
   .step-n { font-size: 12.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
@@ -410,7 +437,7 @@
 
   /* ---------- drafts ---------- */
   function emptyOrg() {
-    return { company: '', staff: '', contact: '', trade: '', region: '', address: '', detail: '', schedule: '', urgent: false, consent: false };
+    return { company: '', staff: '', contact: '', trade: '', guide: '', region: '', address: '', detail: '', schedule: '', urgent: false, consent: false };
   }
   function emptyCit() {
     return { step: 1, trade: '', citizenType: '', work: '', region: '', address: '', detail: '', urgent: false, name: '', contact: '', consent: false };
@@ -495,7 +522,7 @@
   /* ---------- intake view ---------- */
   function scrollToForm() {
     var c = document.querySelector('#view-intake .form-card');
-    if (c) c.scrollIntoView({ block: 'start' });
+    if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   function rerenderIntakeKeepScroll() {
     var y = window.scrollY;
@@ -503,23 +530,57 @@
     window.scrollTo(0, y);
   }
 
+  function findTileByLabel(label) {
+    for (var i = 0; i < GUIDE_TILES.length; i++) {
+      if (GUIDE_TILES[i].label === label) return GUIDE_TILES[i];
+    }
+    return null;
+  }
+
+  /* 대표 항목 선택: 시민 신고 유형과 회사·기관 공종을 함께 맞춰 둔다 */
+  function applyGuideSelection(t) {
+    citDraft.trade = t.trade;
+    citDraft.citizenType = t.label;
+    citDraft.work = t.work;
+    saveDraft('jm_pub_cit', citDraft);
+    if (TRADE_LABELS.indexOf(t.trade) >= 0) {
+      orgDraft.trade = t.trade;
+      orgDraft.guide = t.label;
+    } else if (orgDraft.guide) {
+      orgDraft.trade = '';
+      orgDraft.guide = '';
+    }
+    saveDraft('jm_pub_org', orgDraft);
+  }
+
+  function pickedBadge(label, onChange) {
+    return h('div', { class: 'picked', role: 'status' },
+      glyph('check', 20),
+      h('span', { class: 'picked-text' }, '선택된 항목: ', h('strong', null, label)),
+      h('button', { type: 'button', class: 'picked-change', onClick: onChange }, '바꾸기'));
+  }
+
   function guideCard() {
     var tiles = h('div', { class: 'tiles' });
+    var selectedLabel = ui.kind === 'org' ? (orgDraft.guide || '') : (citDraft.citizenType || '');
     GUIDE_TILES.forEach(function (t) {
-      var b = h('button', { type: 'button', class: 'tile' },
+      var on = selectedLabel === t.label;
+      var b = h('button', { type: 'button', class: 'tile' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false' },
         h('span', { class: 't' }, t.label),
-        h('span', { class: 's' }, t.sub));
+        h('span', { class: 's' }, t.sub),
+        on ? h('span', { class: 'tick' }, glyph('check', 14)) : null);
       b.addEventListener('click', function () {
-        citDraft.trade = t.trade;
-        citDraft.citizenType = t.label;
-        citDraft.work = t.work;
-        citDraft.step = 2;
-        saveDraft('jm_pub_cit', citDraft);
-        ui.kind = 'citizen';
-        try { sessionStorage.setItem('jm_pub_kind', 'citizen'); } catch (e) {}
-        ui.citizenStep = 2;
-        renderIntake();
-        scrollToForm();
+        applyGuideSelection(t);
+        if (ui.kind === 'org') {
+          renderIntake();
+          scrollToForm();
+        } else {
+          if (ui.citizenStep < 2) ui.citizenStep = 2;
+          citDraft.step = ui.citizenStep;
+          saveDraft('jm_pub_cit', citDraft);
+          renderIntake();
+          scrollToForm();
+        }
       });
       tiles.appendChild(b);
     });
@@ -571,6 +632,18 @@
     var set = function (k, v) { d[k] = v; persist(); };
     var form = h('form', { class: 'card form-card', novalidate: true });
 
+    var guideTile = findTileByLabel(d.guide);
+    if (guideTile) {
+      form.appendChild(pickedBadge(guideTile.label, function () {
+        d.guide = '';
+        persist();
+        renderIntake();
+        var g = document.querySelector('#view-intake .guide');
+        if (g) g.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        toast('항목을 다시 골라 주세요.');
+      }));
+    }
+
     form.appendChild(h('div', { class: 'step-head' }, h('h2', null, '공사 요청서'), h('span', { class: 'step-n' }, '회사·기관 담당자')));
     form.appendChild(h('p', { class: 'step-sub' }, '요청 내용을 남겨 주시면 담당자가 확인하고 연락드립니다.'));
 
@@ -588,7 +661,17 @@
       h('input', { class: 'input', type: 'text', value: d.address, placeholder: '예: 창원시 성산구 ○○로 12, ○○물류 3동 앞', onInput: function (e) { set('address', e.target.value); } })));
 
     form.appendChild(h('div', { class: 'field' }, lbl('공종', true),
-      chipGroup(TRADE_LABELS, d.trade, function (v) { set('trade', v); })));
+      chipGroup(TRADE_LABELS, d.trade, function (v) {
+        d.trade = v;
+        var g = findTileByLabel(d.guide);
+        if (d.guide && (!g || g.trade !== v)) {
+          d.guide = '';
+          persist();
+          rerenderIntakeKeepScroll();
+          return;
+        }
+        persist();
+      })));
 
     form.appendChild(h('label', { class: 'field' }, lbl('요청 내용·증상', true),
       h('textarea', { class: 'textarea', value: d.detail, placeholder: '예: 진입로 포트홀 3곳 보수 요청. 차량 통행이 많아 급합니다.', onInput: function (e) { set('detail', e.target.value); } })));
@@ -619,7 +702,8 @@
         return;
       }
       var trade = TRADES.filter(function (t) { return t.label === d.trade; })[0];
-      var workKey = trade ? trade.work : 'general';
+      var guideTileForSend = findTileByLabel(d.guide);
+      var workKey = guideTileForSend ? guideTileForSend.work : (trade ? trade.work : 'general');
       var detailLines = [d.detail.trim()];
       detailLines.push('[담당자] ' + d.staff.trim());
       if (d.schedule.trim()) detailLines.push('[희망 일정] ' + d.schedule.trim());
@@ -684,6 +768,10 @@
       scrollToForm();
     };
 
+    if (step >= 2 && d.citizenType) {
+      card.appendChild(pickedBadge(d.citizenType, function () { goStep(1); }));
+    }
+
     if (step === 1) {
       addHead('무엇이 고장 났나요?', "해당하는 것을 고르세요. 잘 모르면 '잘 모르겠어요'를 눌러도 됩니다.");
       var tiles = h('div', { class: 'tiles' });
@@ -694,10 +782,7 @@
           h('span', { class: 't' }, t.label),
           h('span', { class: 's' }, t.sub));
         b.addEventListener('click', function () {
-          d.trade = t.trade;
-          d.citizenType = t.label;
-          d.work = t.work;
-          saveDraft('jm_pub_cit', d);
+          applyGuideSelection(t);
           Array.prototype.forEach.call(tiles.querySelectorAll('.tile'), function (x) { x.classList.remove('on'); });
           b.classList.add('on');
           nextBtn.disabled = false;
@@ -779,6 +864,11 @@
         };
         citDraft = emptyCit();
         try { sessionStorage.removeItem('jm_pub_cit'); } catch (e2) {}
+        if (orgDraft.guide && orgDraft.guide === ui.receipt.citizenType) {
+          orgDraft.trade = '';
+          orgDraft.guide = '';
+          saveDraft('jm_pub_org', orgDraft);
+        }
         ui.citizenStep = 1;
         window.scrollTo(0, 0);
         renderIntake();
